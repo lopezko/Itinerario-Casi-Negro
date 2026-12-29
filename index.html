@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Casi Negro">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45,7 +46,7 @@ const CORREOS = { "Miguel": "miguel@example.com", "Martín": "martin@example.com
 #puerta button{padding:10px}
 #puerta p{text-align:center;min-height:1.3em}
 </style>
-<section id="puerta" hidden><img id="p-logo" alt="Casi Negro"><form id="entrar"><div class="chips" id="p-quien" role="group" aria-label="Quién eres" style="justify-content:center"></div><label for="clave" id="p-et">Tu clave de 6 números</label><input type="password" id="clave" inputmode="numeric" autocomplete="current-password" required><button class="solido">Entrar</button><button type="button" id="b-volver" hidden>Entrar con Face ID o huella</button><p id="p-error" role="alert"></p></form><div id="p-bio" hidden style="gap:10px;width:min(300px,calc(100vw - 48px))"><button type="button" class="solido" id="b-abrir">Entrar con Face ID o huella</button><button type="button" id="b-clave">Usar mi clave</button><p id="b-error" role="alert"></p></div></section>
+<section id="puerta" hidden><img id="p-logo" alt="Casi Negro"><form id="entrar"><div class="chips" id="p-quien" role="group" aria-label="Quién eres" style="justify-content:center"></div><label for="clave" id="p-et">Tu clave de 6 números</label><input type="password" id="clave" inputmode="numeric" autocomplete="current-password" required><button class="solido">Entrar</button><button type="button" id="b-volver" hidden>Entrar con Face ID o huella</button><p id="p-error" role="alert"></p></form><div id="p-inst" hidden style="margin-top:18px;border-top:1px solid var(--linea);padding-top:14px"><p class="gris" id="p-inst-t"></p><button type="button" id="p-inst-b" hidden style="margin-top:8px">Instalar en este celular</button></div><div id="p-bio" hidden style="gap:10px;width:min(300px,calc(100vw - 48px))"><button type="button" class="solido" id="b-abrir">Entrar con Face ID o huella</button><button type="button" id="b-clave">Usar mi clave</button><p id="b-error" role="alert"></p></div></section>
 <main class="hoja">
 <style>
 header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 16px;border-bottom:3px solid var(--tinta)}
@@ -66,6 +67,17 @@ header nav button[aria-pressed="true"]{background:none;color:var(--tinta);font-w
 .reng{--l:31px;background:repeating-linear-gradient(transparent 0 calc(var(--l) - 1px),#c9bf8c calc(var(--l) - 1px) var(--l)) local;line-height:var(--l)!important;font-size:20px;padding:0 16px!important;min-height:calc(var(--l)*6);white-space:pre-wrap;overflow-wrap:anywhere}
 textarea.reng{display:block;border:0;border-radius:0 0 12px 12px;resize:none;field-sizing:content;max-height:46dvh;background-color:transparent}
 .nota-f{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:var(--gris)}
+#flota{position:fixed;z-index:60;top:0;left:50%;transform:translateX(-50%);width:min(440px,100%);max-height:100dvh;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 12px 24px;display:grid;gap:14px;overscroll-behavior:contain}
+#flota[hidden]{display:none}
+#flota>div{margin:0;box-shadow:0 10px 30px rgba(0,0,0,.38)}
+#flota .hoja-n:not(.pide){animation:cae .3s ease-out}
+@keyframes cae{from{transform:translateY(-40px) rotate(-2deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#flota .hoja-n{animation:none!important}}
+#flota .cabn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 4px 16px}
+#flota .cabn b{font-size:19px}#flota .cabn span{display:block;font-size:13.5px;color:#5c563a}
+#flota .reng{min-height:calc(var(--l)*3);max-height:50dvh;overflow:auto;margin-bottom:12px}
+.pide{background:var(--papel);border:2px solid var(--tinta);border-radius:12px;padding:14px 16px}
+.pide p{margin:4px 0 12px}
 .nmia{border-bottom:1px solid var(--linea);padding:9px 0}
 .nmia p{white-space:pre-wrap;overflow-wrap:anywhere}
 #n-nov:not(:empty){margin-left:6px;background:var(--acento);color:var(--tinta);border-radius:99px;padding:0 7px;font-weight:700}
@@ -561,7 +573,7 @@ dialog label,.campo{display:grid;gap:4px;margin-top:11px}
   <div class="final"><button class="solido">Dejar nota</button></div>
 </form>
 <div id="b-mias"></div></dialog>
-<dialog id="d-nota" aria-label="Nota del equipo"><h2 id="n-t"></h2><div class="hoja-n"><div class="reng" id="n-texto"></div></div><div class="nota-f"><span id="n-quien"></span><span id="n-cual"></span></div><div class="final"><button type="button" class="solido" id="n-ok"></button></div></dialog>
+<div id="flota" role="region" aria-label="Notas y avisos" aria-live="polite" hidden></div>
 
 <dialog id="d-nov" aria-label="Novedades"><h2>Novedades</h2><div id="nov" style="margin-top:8px"></div><div class="final"><button type="button" class="cerrar">Cerrar</button></div></dialog>
 <dialog id="d-yo" aria-label="Quién eres"><h2>¿Quién eres?</h2><p style="margin:8px 0">Así el equipo sabe quién hizo cada cambio. Se guarda en este dispositivo.</p><div class="chips" id="yo"></div>
@@ -867,12 +879,25 @@ function pintarMetas(){
 const claveVio = p => 'vio_'+p.normalize('NFD').replace(/[^A-Za-z]/g,'');
 let nPara = [], nAbierta = null; const nYa = new Set();
 const porVer = () => autor ? D.notas.filter(n=>(n.para||[]).includes(autor) && !n[claveVio(autor)] && !nYa.has(n.id)).sort((a,b)=>a.cuando-b.cuando) : [];
+/* las notas flotan sobre la página hasta que cada quien las cierra; cerrarla la quita para siempre a esa persona */
+let pideNoti = false;
 function mostrarNota(){
-  if (!listo || document.querySelector('dialog[open]')) return; const xs = porVer(); if (!xs.length) return; const n = xs[0]; nAbierta = n;
-  $('n-t').textContent = 'Nota de '+n.autor; $('n-texto').textContent = n.texto; $('n-quien').textContent = new Date(n.cuando).toLocaleString('es-CO',{weekday:'long',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); $('n-cual').textContent = xs.length>1 ? 'Quedan '+(xs.length-1)+' más' : ''; $('n-ok').textContent = xs.length>1 ? 'Ya la vi, siguiente' : 'Ya la vi'; $('d-nota').showModal(); $('n-ok').focus();
+  const F = $('flota'), xs = porVer(), ids = new Set(xs.map(n=>'nf-'+n.id));
+  for (const x of [...F.children]) if (x.id!=='pide' && !ids.has(x.id)) x.remove();
+  for (const n of xs){ if ($('nf-'+n.id)) continue;
+    const d = el('div','hoja-n'), c = el('div','cabn'), t = el('div'); d.id = 'nf-'+n.id;
+    t.append(el('b',null,'Nota de '+n.autor), el('span',null,new Date(n.cuando).toLocaleString('es-CO',{weekday:'long',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})));
+    const b = boton('Cerrar',async()=>{ nYa.add(n.id); mostrarNota(); if (!await guardar(()=>doc('notas',n.id).update({[claveVio(autor)]:Date.now()}))){ nYa.delete(n.id); mostrarNota(); } }); b.classList.add('solido'); b.setAttribute('aria-label','Cerrar la nota de '+n.autor);
+    c.append(t,b); d.append(c, el('div','reng',n.texto)); F.insertBefore(d,$('pide')); }
+  if (!pideNoti) $('pide')?.remove();
+  else if (!$('pide')){
+    const falta = esIOS && !instalada(), app = !!instalar && pideNoti==='app', d = el('div','pide'), c = el('div','chips'); d.id = 'pide';
+    d.append(el('b',null,falta?'Instala Casi Negro en este iPhone':app?'Instala Casi Negro':'Activa las notificaciones'), el('p',null,falta?COMO_IOS+' Ahí puedes activar las notificaciones.':app?'Queda como una app, con su ícono y a pantalla completa.':'Te llegan recordatorios, tareas y notas aunque la página esté cerrada. Tu celular te pedirá permiso: toca Permitir.'));
+    if (!falta){ const a = app ? boton('Instalar',lanzarInst) : boton('Activar',()=>$('u-poner').onclick()); a.classList.add('solido'); c.append(a); }
+    c.append(boton(falta?'Entendido':'Ahora no',()=>{ try { localStorage.setItem(app?'cn-inst':'cn-noti',String(Date.now())); } catch(e){} pideNoti=false; mostrarNota(); if (app) pintarPush(); })); d.append(c); F.append(d);
+  }
+  F.hidden = !F.children.length;
 }
-$('n-ok').onclick = () => $('d-nota').close();
-$('d-nota').addEventListener('close', () => { const n = nAbierta; nAbierta = null; if (n){ nYa.add(n.id); guardar(()=>doc('notas',n.id).update({[claveVio(autor)]:Date.now()})).then(ok=>{ if (!ok) nYa.delete(n.id); }); } });
 function pintarBloc(){
   const otros = PERSONAS.filter(p=>p!==autor); nPara = nPara.filter(p=>otros.includes(p));
   $('b-para').replaceChildren(boton('Los dos',()=>{ nPara=[...otros]; pintarBloc(); }, nPara.length===otros.length), ...otros.map(p=>boton(p,()=>{ nPara = nPara.length===otros.length ? [p] : nPara.includes(p) ? nPara.filter(x=>x!==p) : [...nPara,p]; pintarBloc(); }, nPara.length!==otros.length && nPara.includes(p))));
@@ -882,7 +907,7 @@ function pintarBloc(){
 $('ver-bloc').onclick = () => { if (!autor){ pedirQuien(); return; } nPara = PERSONAS.filter(p=>p!==autor); pintarBloc(); $('d-bloc').showModal(); $('b-texto').focus(); };
 $('d-bloc').querySelector('form').onsubmit = async ev => {
   ev.preventDefault(); const texto = $('b-texto').value.trim(); if (!texto) return; if (!nPara.length){ toast('Elige para quién es.'); return; }
-  if (await hacer(()=>db.collection('notas').add({texto, autor, para:[...nPara], cuando:Date.now()}),'dejó una nota para '+juntos(nPara))){ $('b-texto').value=''; $('d-bloc').close(); toast('Nota guardada. La verán cuando abran la página.'); }
+  if (await hacer(()=>db.collection('notas').add({texto, autor, para:[...nPara], cuando:Date.now()}),'dejó una nota para '+juntos(nPara))){ $('b-texto').value=''; $('d-bloc').close(); toast('Nota guardada. Les aparece apenas abran la página.'); }
 };
 
 /* ---------- dinero ---------- */
@@ -1488,9 +1513,16 @@ $('b-activar').onclick = async () => {
 /* notificaciones con la página cerrada: las manda GitHub con avisos.mjs */
 let conPush = false, registro = null; const deU64 = t => deB64(t.replace(/-/g,'+').replace(/_/g,'/')), aU64 = b => aB64(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1), instalada = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const esMovil = esIOS || /Android/.test(navigator.userAgent), COMO_IOS = 'Toca Compartir (el cuadrito con la flecha; a veces está dentro de los tres puntos) y luego «Agregar a inicio». Después entra desde el ícono de Casi Negro.';
+let instalar = null; if (!esMovil) document.querySelector('link[rel=manifest]')?.remove();
+function pintarInst(){ const v = esMovil && !instalada() && (esIOS || !!instalar); $('p-inst').hidden = !v; $('p-inst-b').hidden = !instalar; $('p-inst-t').textContent = esIOS ? 'Para usarla como app en el iPhone: '+COMO_IOS : 'Úsala como app, a pantalla completa y con su ícono.'; }
+async function lanzarInst(){ const e = instalar; if (!e) return; instalar = null; try { await e.prompt(); if ((await e.userChoice).outcome==='accepted') toast('Listo. Busca el ícono de Casi Negro en tu celular y entra desde ahí.',8000); } catch(x){} pintarInst(); pintarPush(); }
+addEventListener('beforeinstallprompt',ev=>{ if (!esMovil) return; ev.preventDefault(); instalar = ev; pintarInst(); pintarPush(); });
+addEventListener('appinstalled',()=>{ instalar = null; pintarInst(); pintarPush(); }); $('p-inst-b').onclick = lanzarInst; pintarInst();
 async function guardarDisp(sub){ const t = JSON.stringify(sub), h = aU64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint))).slice(0,24).replace(/^_+/,'x'), v = D.dispositivos.find(d=>d.id===h); if (!v || v.quien!==autor || v.sub!==t) await doc('dispositivos',h).set({quien:autor, sub:t, equipo:esIOS?'iPhone o iPad':/Android/.test(navigator.userAgent)?'Android':'Computador', cuando:Date.now()}); return h; }
 async function revisarPush(){ if (!cuenta || !('serviceWorker' in navigator) || !('PushManager' in window)) return pintarPush(); try { registro ||= await navigator.serviceWorker.register('sw.js'); const s = await registro.pushManager.getSubscription(), k = ajuste('push',{}).pub; conPush = !!s && Notification.permission==='granted' && !!k && aU64(s.options.applicationServerKey)===k; if (conPush) await guardarDisp(s); } catch(e){} pintarPush(); pintarAgenda(); }
 function pintarPush(){
+  { let t = 0; try { t = Number(localStorage.getItem('cn-noti')||0); } catch(e){} const sirve = 'PushManager' in window && 'Notification' in window && Notification.permission!=='denied'; pideNoti = !!cuenta && cargadas.has('push') && !conPush && (sirve || (esIOS && !instalada())) && Date.now()-t>864e5; let ti = 0; try { ti = Number(localStorage.getItem('cn-inst')||0); } catch(e){} if (cuenta && instalar && !instalada() && Date.now()-ti>7*864e5) pideNoti = 'app'; $('pide')?.remove(); mostrarNota(); }
   const b = $('u-poner'), n = $('u-nota'), puede = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, q = [...new Set(D.dispositivos.map(d=>d.quien))], est = q.length ? ' Ya las tienen: '+q.join(', ')+'.' : ''; $('a-push').hidden = !cuenta;
   b.textContent = conPush ? 'Quitar notificaciones de este dispositivo' : 'Activar notificaciones en este dispositivo'; b.disabled = !conPush && !puede;
   n.textContent = (conPush ? 'Activas: recordatorios, tareas que te manden y notas, aunque la página esté cerrada.' : esIOS && !instalada() ? 'En el iPhone, primero toca Compartir y «Agregar a inicio». Abre Casi Negro desde ese ícono, entra y actívalas ahí.' : !puede ? 'Este navegador no las permite.' : Notification.permission==='denied' ? 'Están bloqueadas. Permítelas en los ajustes del navegador para esta página.' : 'Llegan aunque la página esté cerrada.')+est;
@@ -1502,15 +1534,26 @@ $('u-poner').onclick = async () => {
     else {
       if (await Notification.requestPermission()!=='granted') throw 'permiso';
       let k = ajuste('push',{}).pub;
-      if (!k){ if (!esAdmin()) throw 'admin'; const p = await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']); k = aU64(await crypto.subtle.exportKey('raw',p.publicKey)); await doc('ajustes','push').set({pub:k, priv:(await crypto.subtle.exportKey('jwk',p.privateKey)).d}); }
+      if (!k){ const p = await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']); k = aU64(await crypto.subtle.exportKey('raw',p.publicKey)); await doc('ajustes','push').set({pub:k, priv:(await crypto.subtle.exportKey('jwk',p.privateKey)).d}); }
       registro ||= await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; const v = await registro.pushManager.getSubscription(); if (v && aU64(v.options.applicationServerKey)!==k) await v.unsubscribe();
       await guardarDisp(await registro.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:deU64(k)})); conPush=true; toast('Notificaciones activas en este dispositivo.');
     }
-  } catch(e){ toast(e==='permiso'?'No diste permiso para las notificaciones.':e==='admin'?'Miguel tiene que activarlas primero en su dispositivo.':'No se pudieron activar. Recarga la página e inténtalo otra vez.',7000); }
+  } catch(e){ toast(e==='permiso'?'No diste permiso para las notificaciones.':'No se pudieron activar. Recarga la página e inténtalo otra vez.',7000); }
   pintarPush(); pintar();
 };
 navigator.serviceWorker?.addEventListener('message',ev=>irA(ev.data?.ir));
 function irA(s){ if (/^[a-z]+$/.test(s||'') && $('sec-'+s)){ ui.sec=s; pintar(); } mostrarNota(); }
+
+/* si subes una versión nueva, las páginas abiertas se actualizan solas */
+const VERSION = '20261229000922';
+async function revisarVersion(){
+  if (!cuenta) return; try {
+    const t = await (await fetch(location.pathname,{cache:'no-cache'})).text(), v = t.match(/const VERSION = '([^']+)'/)?.[1]; if (!v || v===VERSION || sessionStorage.getItem('cn-ver')===v) return;
+    const a = document.activeElement; if (document.querySelector('dialog[open]') || (/INPUT|TEXTAREA/.test(a?.tagName) && a.value)){ toast('Hay una versión nueva. Recarga la página cuando termines.',8000); return; }
+    sessionStorage.setItem('cn-ver',v); location.reload();
+  } catch(e){}
+}
+setInterval(revisarVersion,10*60000); document.addEventListener('visibilitychange',()=>{ if (!document.hidden) revisarVersion(); });
 
 /* conexión en vivo: si el celular o el computador se duermen, se vuelve a conectar sola */
 let vivo = false, base0 = null, oculta = 0, latido = Date.now(), caida = 0, intento = 0, ocupada = false;
