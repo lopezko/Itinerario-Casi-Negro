@@ -1,0 +1,27 @@
+name: Avisos
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 0-4,11-23 * * *'
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: Mandar un aviso de prueba
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: avisos
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund firebase@13.5.1 web-push@4.0.0
+      - run: node avisos.mjs
+        env:
+          AVISOS_CLAVE: ${{ secrets.AVISOS_CLAVE }}
+          PRUEBA: ${{ inputs.prueba }}
