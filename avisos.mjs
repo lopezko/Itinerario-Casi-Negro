@@ -39,6 +39,13 @@ export function pendientes(D, ahora, hasta, enviados) {
     const t = [xs.slice(0, 3).map(e => (e.hora ? hora12(e.hora) + ' ' : '') + e.titulo).join(', ') + (xs.length > 3 ? ' y ' + (xs.length - 3) + ' más' : ''), atras ? atras + (atras === 1 ? ' tarea atrasada' : ' tareas atrasadas') : '', ...venc].filter(Boolean).join('. ');
     if (t) pon('dia|' + hoy, ahora, { titulo: 'Tu día en Casi Negro', texto: t, para: [p], ir: 'agenda' });
   }
+  // lo que vence mañana y no tiene hora, en la tarde
+  if (h >= 17 && h < 21) for (const p of PERSONAS) {
+    const ms = D.tareas.filter(t => t.fecha === mas(hoy, 1) && !t.hora && t.estado !== 'hecha' && para(t).includes(p));
+    if (ms.length) pon('manana|' + hoy, ahora, { titulo: ms.length === 1 ? 'Mañana vence una tarea' : 'Mañana vencen ' + ms.length + ' tareas', texto: ms.slice(0, 3).map(t => t.tarea).join(', ') + (ms.length > 3 ? ' y ' + (ms.length - 3) + ' más' : ''), para: [p], ir: 'tareas' });
+  }
+  // turno que lleva más de 8 horas en lo mismo
+  for (const t of D.turnos || []) { const x = (t.tramos || []).find(x => !x.b); if (!t.fin && x && ahora - x.a > 480 * MIN && PERSONAS.includes(t.quien)) pon('turno|' + t.id + '|' + x.a, ahora, { titulo: '¿Sigues trabajando?', texto: 'Tu turno lleva más de 8 horas abierto. Si olvidaste salir, corrígelo.', para: [t.quien], ir: 'turnos' }); }
   return sale;
 }
 
@@ -61,8 +68,9 @@ async function principal() {
   if (process.env.PRUEBA === 'true') { for (const p of PERSONAS) await manda({ persona: p, titulo: 'Casi Negro', texto: 'Las notificaciones funcionan.', clave: 'prueba' }); console.log('Aviso de prueba enviado.'); return; }
   const ahora = Date.now(), hoy = iso(new Date(ahora)), D = {};
   [D.agenda, D.metas, D.notas, D.suscripciones, D.avances, D.tareas, D.actividad, D.videos] = await Promise.all([lee('agenda'), lee('metas'), lee('notas'), lee('suscripciones'), lee('avances', where('semana', '>=', mas(hoy, -31))), lee('tareas', where('fecha', '>', '')), lee('actividad', where('cuando', '>', ahora - 60 * MIN)), lee('videos', where('fecha', '>=', mas(hoy, -31)))]);
+  D.turnos = await lee('turnos', where('fin', '==', 0));
   const ref = doc(db, 'ajustes', 'avisos'); let enviados = (await getDoc(ref)).data()?.enviados || [];
   const xs = pendientes(D, ahora, ahora + 11 * MIN, enviados).sort((a, b) => a.cuando - b.cuando); console.log('Avisos por mandar:', xs.length);
   for (const a of xs) { const t = a.cuando - Date.now(); if (t > 0) await new Promise(ok => setTimeout(ok, t)); await manda(a); enviados = [...enviados, a.clave].slice(-500); await setDoc(ref, { enviados }); }
 }
-if (process.env.GITHUB_ACTIONS) principal().then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });
+if (process.env.GITHUB_ACTIONS) principal().then(() => process.exit(0), e => { const t = String(e.message).replace(/\s+/g, ' '); console.error(t); console.log('::error title=Avisos::' + t); process.exit(1); }); // el motivo sale en la página de Actions, sin claves
