@@ -1722,7 +1722,7 @@ navigator.serviceWorker?.addEventListener('message',ev=>irA(ev.data?.ir));
 function irA(s){ if (/^[a-z]+$/.test(s||'') && $('sec-'+s)){ ui.sec=s; pintar(); } mostrarNota(); }
 
 /* si subes una versión nueva, las páginas abiertas se actualizan solas */
-const VERSION = '20270101162159';
+const VERSION = '20270101163041';
 async function revisarVersion(){
   if (!cuenta) return; try {
     const t = await (await fetch(location.pathname,{cache:'no-cache'})).text(), v = t.match(/const VERSION = '([^']+)'/)?.[1]; if (!v || v===VERSION || sessionStorage.getItem('cnp-ver')===v) return;
